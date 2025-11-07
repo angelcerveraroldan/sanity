@@ -2,9 +2,23 @@ class SanityError(Exception):
     pass
 
 
-class ButaneNotFound(SanityError):
+class BinaryNotFound(SanityError):
+    """
+    We needed to execute some binary, but it waas not found in PATH
+    """
+    pass
+
+
+class ButaneNotFound(BinaryNotFound):
     """
     The butane binary was not found
+    """
+    pass
+
+
+class IgnitionNotFound(BinaryNotFound):
+    """
+    The ignition binary was not found
     """
     pass
 
