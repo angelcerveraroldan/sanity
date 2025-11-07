@@ -23,6 +23,20 @@ class IgnitionNotFound(BinaryNotFound):
     pass
 
 
+class QemuNotFound(BinaryNotFound):
+    """
+    The qemu binary was not found
+    """
+    pass
+
+
+class PodmanNotFound(BinaryNotFound):
+    """
+    The podman binary was not found
+    """
+    pass
+
+
 class ButaneFailed(SanityError):
     """
     Running butane command yielded an error
