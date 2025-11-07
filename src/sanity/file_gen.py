@@ -34,7 +34,7 @@ class ButaneJob:
             raise ValueError("unsupported extension")
 
     @staticmethod
-    def ensure_binary_exists():
+    def ensure_butane_exists():
         if shutil.which("butane") is None:
             raise ButaneNotFound
 
@@ -42,7 +42,7 @@ class ButaneJob:
         """
         Call the butane binary on some path, with given arguments
         """
-        self.ensure_binary_exists()
+        self.ensure_butane_exists()
         argv = ["butane", "--strict", "--pretty", "-o",
                 str(self.output_path), str(self.butane_path)]
 
