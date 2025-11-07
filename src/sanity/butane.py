@@ -2,12 +2,10 @@ import subprocess
 import shutil
 import pathlib
 
-from typing import Optional
-
-from errors import ButaneNotFound
+from .errors import ButaneNotFound, ButaneFailed
 
 
-class ButaneArgs:
+class ButaneJob:
     butane_path: pathlib.Path
     output_path: pathlib.Path
 
@@ -32,23 +30,28 @@ class ButaneArgs:
             raise IsADirectoryError(self.butane_path)
 
         # We will allow yaml extensions too, but we should log an error
-        if not self.butane_path.suffix in {".bu", ".yml", ".yaml"}:
+        if self.butane_path.suffix not in {".bu", ".yml", ".yaml"}:
             raise ValueError("unsupported extension")
 
     @staticmethod
     def ensure_binary_exists():
-        loc: Optional[str] = shutil.which("butane")
-        if loc is None:
+        if shutil.which("butane") is None:
             raise ButaneNotFound
 
-    def generate_ignition_file(self):
+    def generate_ignition_file(self) -> pathlib.Path:
         """
         Call the butane binary on some path, with given arguments
         """
         self.ensure_binary_exists()
-
         argv = ["butane", "--strict", "--pretty", "-o",
                 str(self.output_path), str(self.butane_path)]
 
-        subprocess.run(argv, check=True, capture_output=True,
-                       text=True, timeout=10)
+        try:
+            _ = subprocess.run(argv, check=True, capture_output=True,
+                               text=True, timeout=10)
+        except subprocess.CalledProcessError:
+            raise ButaneFailed
+        except subprocess.TimeoutExpired:
+            raise ButaneFailed
+
+        return self.output_path
